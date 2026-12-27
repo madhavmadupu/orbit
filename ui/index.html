@@ -3,116 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Orbit</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div id="app">
-  <aside id="sidebar">
-    <div class="brand">
-      <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-25 16 16)"/></svg>
-      <span>Orbit</span>
-    </div>
-    <button id="new-agent" class="btn primary wide" title="New agent (Ctrl+N)">
-      <span class="plus">+</span> New agent
+  <!-- ============ Sidebar ============ -->
+  <aside id="sidebar" aria-label="Orbit">
+    <button id="brand" class="brand" data-tip="Agents &amp; sign-in">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="12" ry="5.4" fill="none" stroke="currentColor" stroke-width="1.9" transform="rotate(-28 16 16)"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Orbit</span>
+        <span id="brand-sub" class="brand-sub">Checking agents…</span>
+      </span>
+      <span class="brand-chev" data-icon="chevrons"></span>
     </button>
-    <div class="filters" role="tablist">
-      <button class="filter active" data-filter="all" role="tab">All</button>
-      <button class="filter" data-filter="inbox" role="tab">Inbox <span id="inbox-count" class="count" hidden></span></button>
-      <button class="filter" data-filter="archived" role="tab">Archived</button>
+
+    <button id="new-agent" class="new-agent" data-tip="New agent" data-keys="Ctrl N">
+      <span data-icon="sparkle"></span>New agent
+    </button>
+
+    <nav class="nav" aria-label="Views">
+      <label class="nav-item search-item">
+        <span data-icon="search"></span>
+        <input id="search" type="search" placeholder="Search" aria-label="Search agents" autocomplete="off" spellcheck="false">
+        <kbd class="key">/</kbd>
+      </label>
+      <button class="nav-item filter active" data-filter="all"><span data-icon="layers"></span>All agents<span id="all-count" class="count"></span></button>
+      <button class="nav-item filter" data-filter="inbox"><span data-icon="inbox"></span>Inbox<span id="inbox-count" class="count hot" hidden></span></button>
+      <button class="nav-item filter" data-filter="archived"><span data-icon="archive"></span>Archived<span id="archived-count" class="count"></span></button>
+    </nav>
+
+    <div class="side-section">
+      <span class="section-label">Workspaces</span>
+      <button id="side-add-ws" class="icon-btn tiny" data-tip="Add a workspace folder" aria-label="Add a workspace folder"><span data-icon="plus"></span></button>
     </div>
-    <input id="search" class="search" type="search" placeholder="Search agents" aria-label="Search agents">
-    <nav id="conv-list" aria-label="Agents"></nav>
-    <div class="sidebar-foot">
-      <div id="usage"></div>
-      <div id="provider-pills"></div>
-      <button id="open-settings" class="btn ghost wide">Settings</button>
+    <div id="conv-list" class="conv-list" aria-label="Agents"></div>
+
+    <div class="side-foot">
+      <div id="usage-card" class="usage-card" hidden></div>
+      <div class="account-row">
+        <span id="account-avatar" class="avatar">·</span>
+        <span id="account-name" class="account-name">Not signed in</span>
+        <button id="open-settings" class="icon-btn" data-tip="Settings" data-keys="Ctrl ," aria-label="Settings"><span data-icon="settings"></span></button>
+      </div>
     </div>
   </aside>
 
+  <!-- ============ Main ============ -->
   <main id="main">
+    <!-- Home / launcher -->
     <section id="home" class="view">
-      <div class="home-inner">
-        <h1>What should the agent work on?</h1>
-        <p class="sub">Agents run with the CLIs and logins already on this computer. No API keys needed.</p>
-        <div class="launcher">
-          <textarea id="home-prompt" rows="5" placeholder="Describe a task, e.g. &quot;Add input validation to the signup form and write tests for it&quot;"></textarea>
-          <div class="launcher-row">
-            <label class="field">
-              <span>Workspace</span>
-              <div class="ws-picker">
-                <select id="home-workspace"></select>
-                <button id="home-add-ws" class="btn ghost small" title="Add a folder">Add folder</button>
-              </div>
-            </label>
+      <header class="topbar">
+        <div class="crumbs-top"><span data-icon="home"></span><span>Home</span></div>
+        <div class="topbar-right">
+          <span id="home-updated" class="muted small"></span>
+        </div>
+      </header>
+      <div class="home-scroll">
+        <div class="home-inner">
+          <div class="greeting">
+            <h1 id="greeting-title">Good evening</h1>
+            <p id="greeting-sub" class="greeting-sub">What should an agent work on?</p>
           </div>
-          <div class="launcher-row">
-            <div class="field">
-              <span>Agent</span>
-              <div id="home-providers" class="segmented" role="radiogroup" aria-label="Agent"></div>
+
+          <div class="composer-card launcher" id="launcher">
+            <textarea id="home-prompt" rows="3" placeholder="Describe a task for the agent…" aria-label="Task"></textarea>
+            <div class="composer-bar">
+              <div class="chips">
+                <button id="chip-workspace" class="chip" aria-haspopup="menu"><span data-icon="folder"></span><span class="chip-label">Workspace</span><span data-icon="chevron-down" class="chev"></span></button>
+                <button id="chip-provider" class="chip accent" aria-haspopup="menu"><span class="prov-dot"></span><span class="chip-label">Agent</span><span data-icon="chevron-down" class="chev"></span></button>
+                <button id="chip-model" class="chip" aria-haspopup="menu"><span data-icon="cpu"></span><span class="chip-label">Default</span><span data-icon="chevron-down" class="chev"></span></button>
+                <button id="chip-mode" class="chip" aria-haspopup="menu"><span data-icon="shield"></span><span class="chip-label">Auto-edit</span><span data-icon="chevron-down" class="chev"></span></button>
+              </div>
+              <div class="composer-send">
+                <span class="hint"><kbd class="key">Ctrl</kbd><kbd class="key">↵</kbd></span>
+                <button id="home-start" class="send-btn" data-tip="Start agent" data-keys="Ctrl ↵" aria-label="Start agent"><span data-icon="arrow-up"></span></button>
+              </div>
             </div>
           </div>
-          <div class="launcher-row two">
-            <label class="field"><span>Model</span><select id="home-model"></select></label>
-            <label class="field"><span>Mode</span>
-              <select id="home-mode">
-                <option value="plan">Plan: read-only</option>
-                <option value="ask">Ask: approve each change</option>
-                <option value="auto_edit" selected>Auto-edit: edits go through, commands ask</option>
-                <option value="autopilot">Autopilot: nothing asks</option>
-              </select>
-            </label>
-          </div>
-          <div class="launcher-foot">
-            <span id="home-note" class="muted small"></span>
-            <button id="home-start" class="btn primary">Start agent <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
-          </div>
+          <div id="home-note" class="launch-note"></div>
+
+          <div id="stats" class="stats"></div>
+
+          <section class="block">
+            <div class="block-head">
+              <h2>Recent agents</h2>
+              <div class="block-tools">
+                <div id="recent-seg" class="segmented small" role="tablist">
+                  <button class="seg active" data-recent="all">All</button>
+                  <button class="seg" data-recent="active">Active</button>
+                  <button class="seg" data-recent="needs">Needs you</button>
+                </div>
+              </div>
+            </div>
+            <div id="recent" class="table-wrap"></div>
+          </section>
+
+          <section class="block">
+            <div class="block-head">
+              <h2>Agents on this computer</h2>
+              <div class="block-tools">
+                <button id="recheck" class="btn ghost small" data-tip="Check installs and sign-ins again"><span data-icon="refresh"></span>Check again</button>
+              </div>
+            </div>
+            <div id="home-status" class="conn-grid"></div>
+          </section>
         </div>
-        <div id="home-status" class="status-grid"></div>
       </div>
     </section>
 
+    <!-- Conversation -->
     <section id="conv" class="view" hidden>
-      <header class="conv-head">
-        <div class="conv-title">
-          <span id="conv-status" class="dot"></span>
-          <h2 id="conv-title" title="Double-click to rename"></h2>
-          <span id="conv-provider" class="tag"></span>
-          <span id="conv-ws" class="muted small mono"></span>
+      <header class="topbar">
+        <div class="crumbs-top">
+          <button id="crumb-ws" class="crumb-link" data-tip="Workspace folder"></button>
+          <span class="crumb-sep">/</span>
+          <h2 id="conv-title" class="crumb-current" data-tip="Double-click to rename"></h2>
+          <span id="conv-pill" class="pill"></span>
         </div>
-        <div class="conv-actions">
-          <select id="conv-model" class="small" title="Model"></select>
-          <select id="conv-mode" class="small" title="Mode">
-            <option value="plan">Plan</option>
-            <option value="ask">Ask</option>
-            <option value="auto_edit">Auto-edit</option>
-            <option value="autopilot">Autopilot</option>
-          </select>
-          <button id="conv-archive" class="btn ghost small">Archive</button>
-          <button id="conv-delete" class="btn ghost small danger-text">Delete</button>
-          <button id="toggle-panel" class="btn ghost small" title="Toggle side panel (Ctrl+B)">Panel</button>
+        <div class="topbar-right">
+          <button id="conv-archive" class="icon-btn" data-tip="Archive" aria-label="Archive"><span data-icon="archive"></span></button>
+          <button id="conv-delete" class="icon-btn danger" data-tip="Delete agent" aria-label="Delete agent"><span data-icon="trash"></span></button>
+          <span class="vsep"></span>
+          <button id="toggle-panel" class="icon-btn" data-tip="Toggle panel" data-keys="Ctrl B" aria-label="Toggle panel"><span data-icon="panel-right"></span></button>
         </div>
       </header>
       <div id="timeline" aria-live="polite"></div>
-      <footer class="composer">
+      <footer class="composer-wrap">
         <div id="composer-banner" class="banner" hidden></div>
-        <div class="composer-box">
-          <textarea id="composer-input" rows="2" placeholder="Reply, or give the agent a follow-up task"></textarea>
-          <div class="composer-actions">
-            <button id="stop" class="btn danger small" hidden>Stop</button>
-            <button id="send" class="btn primary small">Send</button>
+        <div class="composer-card">
+          <textarea id="composer-input" rows="1" placeholder="Reply, or give the agent a follow-up task" aria-label="Message"></textarea>
+          <div class="composer-bar">
+            <div class="chips">
+              <span id="conv-provider" class="chip static accent"><span class="prov-dot"></span><span class="chip-label"></span></span>
+              <button id="conv-model" class="chip" aria-haspopup="menu" data-tip="Model for the next message"><span data-icon="cpu"></span><span class="chip-label"></span><span data-icon="chevron-down" class="chev"></span></button>
+              <button id="conv-mode" class="chip" aria-haspopup="menu" data-tip="What the agent may do without asking"><span data-icon="shield"></span><span class="chip-label"></span><span data-icon="chevron-down" class="chev"></span></button>
+            </div>
+            <div class="composer-send">
+              <button id="stop" class="stop-btn" hidden data-tip="Stop the agent" data-keys="Esc"><span class="stop-sq"></span>Stop</button>
+              <button id="send" class="send-btn" data-tip="Send" data-keys="↵" aria-label="Send"><span data-icon="arrow-up"></span></button>
+            </div>
           </div>
         </div>
       </footer>
     </section>
   </main>
 
-  <aside id="panel">
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-tab="task" role="tab">Task</button>
-      <button class="tab" data-tab="changes" role="tab">Changes</button>
-      <button class="tab" data-tab="files" role="tab">Files</button>
+  <!-- ============ Right panel ============ -->
+  <aside id="panel" aria-label="Agent details">
+    <div class="panel-top">
+      <div class="segmented panel-tabs" role="tablist">
+        <button class="seg tab active" data-tab="task" role="tab">Task</button>
+        <button class="seg tab" data-tab="changes" role="tab">Changes</button>
+        <button class="seg tab" data-tab="files" role="tab">Files</button>
+      </div>
     </div>
     <div id="panel-body"></div>
   </aside>
@@ -120,11 +169,16 @@
 
 <div id="modal" class="modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <header><h2 id="modal-title"></h2><button class="btn ghost small" id="modal-close" aria-label="Close">Close</button></header>
+    <header class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button class="icon-btn" id="modal-close" aria-label="Close" data-tip="Close" data-keys="Esc"><span data-icon="x"></span></button>
+    </header>
     <div id="modal-body"></div>
   </div>
 </div>
-<div id="toasts"></div>
+<div id="popover" class="popover" hidden role="menu"></div>
+<div id="tooltip" class="tooltip" hidden role="tooltip"></div>
+<div id="toasts" aria-live="polite"></div>
 <script src="/app.js"></script>
 </body>
 </html>

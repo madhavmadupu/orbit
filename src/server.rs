@@ -289,6 +289,9 @@ struct PermissionBody {
     allow: bool,
     #[serde(default)]
     always: bool,
+    /// Sent to the agent with a denial, so it knows what to do instead.
+    #[serde(default)]
+    message: Option<String>,
 }
 
 async fn respond_permission(
@@ -296,7 +299,7 @@ async fn respond_permission(
     Path((id, req)): Path<(String, String)>,
     Json(b): Json<PermissionBody>,
 ) -> ApiResult<Json<Value>> {
-    s.manager.respond(&id, &req, b.allow, b.always).await?;
+    s.manager.respond(&id, &req, b.allow, b.always, b.message.as_deref()).await?;
     Ok(Json(json!({ "ok": true })))
 }
 

@@ -17,7 +17,7 @@ own login, exactly as it does in a terminal:
 
 | Agent | Orbit runs | Uses this login | Tool approvals |
 |---|---|---|---|
-| Claude Code | `claude -p --input-format stream-json --output-format stream-json --permission-prompt-tool stdio`, one process per conversation | `claude auth login` (Claude Pro/Max), checked with `claude auth status` | **In Orbit**: Allow, Always allow, Deny |
+| Claude Code | `claude -p --input-format stream-json --output-format stream-json --permission-prompt-tool stdio`, one process per conversation | `claude auth login` (Claude Pro/Max), checked with `claude auth status` | **In Orbit**: Allow, Always allow, Deny, or Deny with a note to the agent |
 | Codex | `codex exec --json`, one process per turn, `exec resume <thread>` after that | `codex login` (ChatGPT plan), checked with `codex login status` | None. Codex's headless mode never asks; the mode picks its sandbox |
 | Gemini CLI | `gemini --output-format stream-json`, one process per turn, `--resume <session>` after that | Gemini CLI's "Login with Google" (`~/.gemini/oauth_creds.json` must exist; Orbit doesn't read it) | None. Headless Gemini refuses tools that need approval; the mode picks its approval policy |
 
@@ -79,11 +79,11 @@ npm install -g @google/gemini-cli && gemini
 
 ## Using it
 
-1. **New agent**: write the task, pick a workspace folder, an agent, a model and a mode, then press **Start agent** (Ctrl+Enter).
-2. The agent's text streams into the conversation. Its tool calls appear as cards; click one to see the input and output.
-3. When Claude Code wants to run something your mode doesn't pre-approve, an approval card appears and the agent shows a waiting badge in the sidebar and the **Inbox**. Choose **Allow**, **Always allow <tool>** (for the rest of this conversation), or **Deny**.
+1. **New agent** (Ctrl+N): write the task, then use the chips under it to pick a workspace folder, an agent, a model and a mode, and press Ctrl+Enter or the send button.
+2. The agent's text streams into the conversation. Its tool calls are grouped into steps; click one to see the input and output.
+3. When Claude Code wants to run something your mode doesn't pre-approve, an approval card appears and the agent shows a waiting badge in the sidebar and the **Inbox**. Pick an answer with the mouse or keys **1–4**, then press **Enter**: **Allow once**, **Always allow <tool>** (for the rest of this conversation), **Deny**, or **Deny and tell the agent what to do instead**, which sends your note along with the denial.
 4. The right panel shows the agent's **task list** (Claude's TodoWrite, Codex's to-do list), the **files it changed** with diffs, the workspace's **Git changes**, and a read-only **file browser**.
-5. Reply in the composer. Claude Code accepts messages while it works, and queues them. Codex and Gemini take the next message once the turn ends. **Stop** interrupts the turn.
+5. Reply in the composer. Claude Code accepts messages while it works, and queues them. Codex and Gemini take the next message once the turn ends. **Stop** (or Esc) interrupts the turn. Model and mode can be changed from the composer chips.
 6. For Claude Code, the sidebar shows your plan's **5-hour and weekly usage**, as Claude Code reports it.
 
 Modes:

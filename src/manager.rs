@@ -572,13 +572,24 @@ impl Manager {
         c.push(e);
     }
 
-    pub async fn respond(&self, id: &str, request_id: &str, allow: bool, always: bool) -> Result<()> {
+    pub async fn respond(
+        &self,
+        id: &str,
+        request_id: &str,
+        allow: bool,
+        always: bool,
+        message: Option<&str>,
+    ) -> Result<()> {
         let c = self.get(id).ok_or_else(|| anyhow!("No such conversation"))?;
         let rt = c.runtime.lock().await;
         let Runtime::Claude(s) = &*rt else {
             bail!("This agent is no longer running, so the request has expired.");
         };
-        if !s.respond(request_id, allow, None) {
+        let note = message.map(str::trim).filter(|m| !m.is_empty()).map(|m| {
+            let m: String = m.chars().take(2000).collect();
+            format!("The person declined this action in Orbit and said: {m}")
+        });
+        if !s.respond(request_id, allow, note.as_deref()) {
             bail!("That request was already answered or has expired.");
         }
         drop(rt);
