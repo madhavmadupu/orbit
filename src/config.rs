@@ -1,9 +1,9 @@
 //! Settings kept between runs, in the platform config folder
-//! (`~/.config/orbit/settings.json` on Linux,
-//! `~/Library/Application Support/orbit/settings.json` on macOS).
+//! (`~/.config/supergravity/settings.json` on Linux,
+//! `~/Library/Application Support/supergravity/settings.json` on macOS).
 //!
 //! API keys are optional. By default every provider uses the login of its own
-//! CLI, and Orbit never reads or copies those login tokens.
+//! CLI, and Supergravity never reads or copies those login tokens.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -95,7 +95,14 @@ impl Paths {
             return Paths { settings: d.join("settings.json"), data: d };
         }
         let base_cfg = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
-        let data = dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("orbit");
-        Paths { settings: base_cfg.join("orbit").join("settings.json"), data }
+        let base_data = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
+        // The app was called Orbit before; carry its folders over once.
+        for base in [&base_cfg, &base_data] {
+            let (old, new) = (base.join("orbit"), base.join("supergravity"));
+            if old.is_dir() && !new.exists() {
+                let _ = std::fs::rename(&old, &new);
+            }
+        }
+        Paths { settings: base_cfg.join("supergravity").join("settings.json"), data: base_data.join("supergravity") }
     }
 }

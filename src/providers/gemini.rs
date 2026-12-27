@@ -1,6 +1,6 @@
 //! Gemini CLI: one `gemini -p ... --output-format stream-json` process per
 //! turn, resumed by session id. It runs under the Google login of Gemini CLI
-//! on this machine, or a Gemini API key when one is set in Orbit.
+//! on this machine, or a Gemini API key when one is set in Supergravity.
 
 use serde_json::Value;
 

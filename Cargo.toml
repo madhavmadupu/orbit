@@ -1,12 +1,12 @@
 [package]
-name = "orbit"
+name = "supergravity"
 version = "0.1.0"
 edition = "2021"
 description = "A local agent manager that drives Claude Code, Codex and Gemini CLI using the logins already on your machine"
 license = "MIT"
 
 [[bin]]
-name = "orbit"
+name = "supergravity"
 path = "src/main.rs"
 
 [dependencies]

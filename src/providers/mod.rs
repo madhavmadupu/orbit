@@ -1,5 +1,5 @@
-//! The agent CLIs Orbit drives. Each one runs as a child process under the
-//! person's own login, so Orbit needs no API key and never touches a token.
+//! The agent CLIs Supergravity drives. Each one runs as a child process under the
+//! person's own login, so Supergravity needs no API key and never touches a token.
 
 pub mod claude;
 pub mod codex;
@@ -122,7 +122,7 @@ pub fn find_binary(kind: ProviderKind, settings: &ProviderSettings) -> Option<Pa
 }
 
 /// Build the base command for a provider with the right credentials in its
-/// environment. In subscription mode, keys in Orbit's own environment are
+/// environment. In subscription mode, keys in Supergravity's own environment are
 /// removed so the CLI uses its login rather than billing an API account.
 pub fn base_command(
     kind: ProviderKind,
@@ -166,14 +166,14 @@ pub fn adopt_login_shell_path() {
     {
         let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into());
         let out = std::process::Command::new(&shell)
-            .args(["-lic", "printf '__ORBIT_PATH__%s' \"$PATH\""])
+            .args(["-lic", "printf '__SUPERGRAVITY_PATH__%s' \"$PATH\""])
             .stdin(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
             .output();
         if let Ok(out) = out {
             let s = String::from_utf8_lossy(&out.stdout);
-            if let Some(idx) = s.rfind("__ORBIT_PATH__") {
-                let shell_path = s[idx + "__ORBIT_PATH__".len()..].trim();
+            if let Some(idx) = s.rfind("__SUPERGRAVITY_PATH__") {
+                let shell_path = s[idx + "__SUPERGRAVITY_PATH__".len()..].trim();
                 if !shell_path.is_empty() {
                     let current = std::env::var("PATH").unwrap_or_default();
                     let mut merged: Vec<String> =

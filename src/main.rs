@@ -1,4 +1,4 @@
-//! Orbit: a local agent manager for the agent CLIs you already use.
+//! Supergravity: a local agent manager for the agent CLIs you already use.
 
 mod config;
 mod events;
@@ -15,7 +15,7 @@ use clap::{Parser, Subcommand};
 use rand::Rng;
 
 #[derive(Parser)]
-#[command(name = "orbit", version, about = "Run Claude Code, Codex and Gemini agents from one window, on the logins you already have.")]
+#[command(name = "supergravity", version, about = "Run Claude Code, Codex and Gemini agents from one window, on the logins you already have.")]
 struct Cli {
     /// Port for the local UI (127.0.0.1 only).
     #[arg(long, default_value_t = 4317)]
@@ -27,7 +27,7 @@ struct Cli {
     #[arg(long)]
     data_dir: Option<PathBuf>,
     /// Fixed access token instead of a fresh one each launch.
-    #[arg(long, env = "ORBIT_TOKEN")]
+    #[arg(long, env = "SUPERGRAVITY_TOKEN")]
     token: Option<String>,
     #[command(subcommand)]
     command: Option<Cmd>,
@@ -42,7 +42,7 @@ enum Cmd {
 #[tokio::main]
 async fn main() -> Result<()> {
     tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "orbit=info".into()))
+        .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "supergravity=info".into()))
         .with_target(false)
         .init();
     let cli = Cli::parse();
@@ -84,7 +84,7 @@ async fn main() -> Result<()> {
     let state = server::AppState { manager: manager.clone(), token: token.clone(), port };
     let app = server::router(state);
     let url = format!("http://127.0.0.1:{port}/#token={token}");
-    println!("\n  Orbit is running.\n  Open: {url}\n  Press Ctrl+C to stop.\n");
+    println!("\n  Supergravity is running.\n  Open: {url}\n  Press Ctrl+C to stop.\n");
 
     // Warm the provider check so the first screen is fast.
     let m2 = manager.clone();

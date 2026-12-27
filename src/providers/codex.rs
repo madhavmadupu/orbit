@@ -1,6 +1,6 @@
 //! Codex CLI: one `codex exec --json` process per turn, resumed by thread id.
 //! It runs under the Codex login on this machine (a ChatGPT plan), or an API
-//! key when one is set in Orbit. `codex exec` is non-interactive, so it never
+//! key when one is set in Supergravity. `codex exec` is non-interactive, so it never
 //! asks for approval: the mode picks its sandbox instead.
 
 use serde_json::Value;

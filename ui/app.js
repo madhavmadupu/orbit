@@ -1,10 +1,10 @@
-// Orbit UI. Plain JavaScript, no build step, no network access beyond Orbit itself.
+// Supergravity UI. Plain JavaScript, no build step, no network access beyond Supergravity itself.
 "use strict";
 
 /* =====================================================================
    Token & API
    ===================================================================== */
-const TOKEN_KEY = "orbit-token";
+const TOKEN_KEY = "supergravity-token";
 (function takeToken() {
   const m = location.hash.match(/token=([A-Za-z0-9_.~-]+)/);
   if (m) {
@@ -17,7 +17,7 @@ const token = () => sessionStorage.getItem(TOKEN_KEY) || "";
 async function api(path, opts = {}) {
   const res = await fetch(path, {
     method: opts.method || "GET",
-    headers: { "x-orbit-token": token(), ...(opts.body ? { "content-type": "application/json" } : {}) },
+    headers: { "x-supergravity-token": token(), ...(opts.body ? { "content-type": "application/json" } : {}) },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
   let data = null;
@@ -31,7 +31,7 @@ function streamSSE(path, onEvent, onEnd) {
   const ctrl = new AbortController();
   (async () => {
     try {
-      const res = await fetch(path, { headers: { "x-orbit-token": token() }, signal: ctrl.signal });
+      const res = await fetch(path, { headers: { "x-supergravity-token": token() }, signal: ctrl.signal });
       if (!res.ok) throw new Error(`stream ${res.status}`);
       const reader = res.body.getReader();
       const dec = new TextDecoder();
@@ -462,8 +462,8 @@ function confirmModal({ title, text, confirm, danger }) {
    State
    ===================================================================== */
 const store = {
-  get: (k, d) => { try { const v = localStorage.getItem("orbit:" + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
-  set: (k, v) => { try { localStorage.setItem("orbit:" + k, JSON.stringify(v)); } catch (_) { /* private mode */ } },
+  get: (k, d) => { try { const v = localStorage.getItem("supergravity:" + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set: (k, v) => { try { localStorage.setItem("supergravity:" + k, JSON.stringify(v)); } catch (_) { /* private mode */ } },
 };
 const S = {
   convs: [],
@@ -522,7 +522,7 @@ function renderList() {
   $("#all-count").textContent = live.length || "";
   $("#archived-count").textContent = S.convs.length - live.length || "";
   const waiting = live.filter((c) => c.status === "waiting").length;
-  document.title = waiting ? `(${waiting}) Orbit` : inboxN ? `(${inboxN}) Orbit` : "Orbit";
+  document.title = waiting ? `(${waiting}) Supergravity` : inboxN ? `(${inboxN}) Supergravity` : "Supergravity";
 
   if (!items.length) {
     list.append(h("div", { class: "empty-list" },
@@ -839,7 +839,7 @@ function renderConnections() {
       h("div", { class: "conn-head" }, h("span", { class: "conn-logo" }, icon(p.kind === "claude" ? "bot" : "terminal")), h("span", { class: "name" }, p.label), pill),
       h("div", { class: "conn-bar" }, h("i", { class: state })),
       p.ready ? h("div", { class: "conn-line" }, icon(p.source === "api_key" ? "key" : "user"), h("span", { class: "v" }, p.account || (p.source === "api_key" ? "Your API key" : p.auth_method || "Signed in"))) : null,
-      h("div", { class: "conn-line split" }, h("span", {}, p.supports_approvals ? "Approvals in Orbit" : "Sandbox by mode"), p.version ? h("b", { class: "mono" }, p.version.replace(/\s*\(.*\)$/, "")) : h("span", { class: "faint" }, "—")),
+      h("div", { class: "conn-line split" }, h("span", {}, p.supports_approvals ? "Approvals in Supergravity" : "Sandbox by mode"), p.version ? h("b", { class: "mono" }, p.version.replace(/\s*\(.*\)$/, "")) : h("span", { class: "faint" }, "—")),
       !p.installed ? cmdBox(p.install_command) : !p.ready && p.source !== "api_key" ? cmdBox(p.login_command) : null));
   }
   for (const a of (S.detection && S.detection.desktop_apps) || []) {
@@ -1511,8 +1511,8 @@ async function openSettings() {
   await Promise.all([loadSettings(), loadProviders(false)]);
   openModal("Settings", (body) => {
     body.append(h("div", { class: "info-box" }, icon("lock"), h("span", {},
-      h("b", {}, "Orbit uses the sign-ins already on this computer. "),
-      "It runs each agent's own command-line tool, which uses its own login. Orbit never reads or copies those tokens. An API key is used only for an agent you switch to “API key” below, and is kept in Orbit's settings file, readable only by you.")));
+      h("b", {}, "Supergravity uses the sign-ins already on this computer. "),
+      "It runs each agent's own command-line tool, which uses its own login. Supergravity never reads or copies those tokens. An API key is used only for an agent you switch to “API key” below, and is kept in Supergravity's settings file, readable only by you.")));
     for (const p of providers()) body.append(providerSection(p));
     body.append(workspaceSection());
     for (const a of (S.detection && S.detection.desktop_apps) || []) if (a.installed) body.append(h("div", { class: "info-box" }, icon("laptop"), h("span", {}, h("b", {}, a.name + " is installed. "), a.note)));
@@ -1565,7 +1565,7 @@ function providerSection(p) {
       h("label", {}, "Default model"), modelInput,
       h("label", {}, "CLI path"), binInput),
     h("div", { class: "prov-section-foot" },
-      h("span", { class: "note" }, icon(p.supports_approvals ? "shield" : "info"), p.supports_approvals ? "Tool approvals appear in Orbit." : "No approval prompts; the mode sets its sandbox."),
+      h("span", { class: "note" }, icon(p.supports_approvals ? "shield" : "info"), p.supports_approvals ? "Tool approvals appear in Supergravity." : "No approval prompts; the mode sets its sandbox."),
       h("button", { class: "btn silver small", onclick: () => save() }, "Save")));
 }
 const keyPlaceholder = (k) => ({ claude: "sk-ant-…", codex: "sk-…", gemini: "AIza…" }[k] || "API key");
@@ -1575,7 +1575,7 @@ function workspaceSection() {
   if (!S.workspaces.length) list.append(h("div", { class: "faint small", style: "padding:4px 0 2px" }, "No workspaces yet."));
   for (const w of S.workspaces) {
     list.append(h("div", { class: "frow", style: "cursor:default" }, folder(w), h("span", { class: "n mono", "data-tip": w }, w),
-      h("button", { class: "icon-btn tiny danger", "data-tip": "Remove from Orbit (the folder stays)", onclick: async () => {
+      h("button", { class: "icon-btn tiny danger", "data-tip": "Remove from Supergravity (the folder stays)", onclick: async () => {
         try { await api("/api/workspaces", { method: "DELETE", body: { path: w } }); await loadWorkspaces(); openSettings(); } catch (e) { toast(e.message, true); }
       } }, icon("x"))));
   }
@@ -1736,7 +1736,7 @@ function wire() {
     if (m) toast(m.archived ? "Archived. Find it under Archived." : "Moved back to your agents.");
   };
   $("#conv-delete").onclick = async () => {
-    const ok = await confirmModal({ title: "Delete this agent?", text: `“${S.meta.title}” and its history will be removed from Orbit. Files it changed stay as they are.`, confirm: "Delete agent", danger: true });
+    const ok = await confirmModal({ title: "Delete this agent?", text: `“${S.meta.title}” and its history will be removed from Supergravity. Files it changed stay as they are.`, confirm: "Delete agent", danger: true });
     if (!ok) return;
     try { await api(`/api/conversations/${S.current}`, { method: "DELETE" }); toast("Agent deleted."); } catch (e) { toast(e.message, true); }
   };
@@ -1786,11 +1786,11 @@ function gate(title, text) {
 }
 
 async function main() {
-  if (!token()) return gate("Open Orbit from its link", "Use the link Orbit printed in your terminal when it started. It carries a one-time access token, so other websites can't reach your agents.");
+  if (!token()) return gate("Open Supergravity from its link", "Use the link Supergravity printed in your terminal when it started. It carries a one-time access token, so other websites can't reach your agents.");
   try {
     S.settings = await api("/api/settings");
   } catch (e) {
-    return gate("Orbit can't be reached", /401|token/i.test(e.message) ? "This link's access token is no longer valid. Restart Orbit, or open the newest link it printed." : e.message);
+    return gate("Supergravity can't be reached", /401|token/i.test(e.message) ? "This link's access token is no longer valid. Restart Supergravity, or open the newest link it printed." : e.message);
   }
   wire();
   showHome();

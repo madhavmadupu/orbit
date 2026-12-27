@@ -2,7 +2,7 @@
 //!
 //! One `claude -p --input-format stream-json --output-format stream-json`
 //! process stays alive per conversation. Messages go in on stdin; events come
-//! out on stdout. With `--permission-prompt-tool stdio` Claude Code asks Orbit
+//! out on stdout. With `--permission-prompt-tool stdio` Claude Code asks Supergravity
 //! (as a `can_use_tool` control request) before it runs a tool, which is how
 //! the Allow / Deny buttons in the UI work. The process uses the Claude Code
 //! login on this machine, so a Claude Pro or Max plan pays for it.
@@ -41,7 +41,7 @@ pub enum Parsed {
     },
 }
 
-/// Turns Claude Code's stream-JSON lines into Orbit events.
+/// Turns Claude Code's stream-JSON lines into Supergravity events.
 #[derive(Default)]
 pub struct ClaudeParser {
     /// tool_use id -> path, for edits whose result is still pending.
@@ -299,7 +299,7 @@ pub fn build_args(o: &SpawnOptions<'_>) -> Vec<String> {
     }
     a.push("--append-system-prompt".into());
     a.push(
-        "You are running inside Orbit, a desktop agent manager. The person reads your replies \
+        "You are running inside Supergravity, a desktop agent manager. The person reads your replies \
          as Markdown and approves tool calls through buttons; there is no terminal prompt."
             .into(),
     );
@@ -431,7 +431,7 @@ impl ClaudeSession {
         } else {
             json!({
                 "behavior": "deny",
-                "message": message.unwrap_or("The person declined this action in Orbit.")
+                "message": message.unwrap_or("The person declined this action in Supergravity.")
             })
         };
         self.write(json!({

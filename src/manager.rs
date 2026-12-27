@@ -587,7 +587,7 @@ impl Manager {
         };
         let note = message.map(str::trim).filter(|m| !m.is_empty()).map(|m| {
             let m: String = m.chars().take(2000).collect();
-            format!("The person declined this action in Orbit and said: {m}")
+            format!("The person declined this action in Supergravity and said: {m}")
         });
         if !s.respond(request_id, allow, note.as_deref()) {
             bail!("That request was already answered or has expired.");

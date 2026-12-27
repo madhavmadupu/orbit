@@ -1,7 +1,7 @@
 //! The local web server the UI talks to.
 //!
 //! It listens on 127.0.0.1 only. Every API call must carry the per-launch
-//! token in an `x-orbit-token` header, and the Host header must name the local
+//! token in an `x-supergravity-token` header, and the Host header must name the local
 //! address, so other web pages open in the browser cannot drive the agents
 //! (a custom header forces a CORS preflight that this server never approves,
 //! and the Host check stops DNS-rebinding).
@@ -99,9 +99,9 @@ async fn check_host(State(s): State<AppState>, req: Request, next: Next) -> Resp
 }
 
 async fn require_token(State(s): State<AppState>, req: Request, next: Next) -> Response {
-    let given = req.headers().get("x-orbit-token").and_then(|h| h.to_str().ok()).unwrap_or("");
+    let given = req.headers().get("x-supergravity-token").and_then(|h| h.to_str().ok()).unwrap_or("");
     if !constant_time_eq(given.as_bytes(), s.token.as_bytes()) {
-        return ApiError(StatusCode::UNAUTHORIZED, "Missing or wrong Orbit token. Open the link Orbit printed when it started.".into())
+        return ApiError(StatusCode::UNAUTHORIZED, "Missing or wrong Supergravity token. Open the link Supergravity printed when it started.".into())
             .into_response();
     }
     next.run(req).await
@@ -361,7 +361,7 @@ fn known_workspace(s: &AppState, w: &str) -> ApiResult<PathBuf> {
     let st = s.manager.settings.read().unwrap();
     let known = st.workspaces.iter().any(|x| x == w) || s.manager.list().iter().any(|c| c.workspace == w);
     if !known {
-        return Err(ApiError(StatusCode::FORBIDDEN, "Not a workspace Orbit knows.".into()));
+        return Err(ApiError(StatusCode::FORBIDDEN, "Not a workspace Supergravity knows.".into()));
     }
     Ok(PathBuf::from(w))
 }

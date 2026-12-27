@@ -79,7 +79,7 @@ pub enum Event {
         output_tokens: Option<u64>,
     },
     Error { message: String },
-    /// Lifecycle notes from Orbit itself (process started, interrupted ...).
+    /// Lifecycle notes from Supergravity itself (process started, interrupted ...).
     Notice { text: String },
 }
 
