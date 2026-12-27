@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-25 16 16)"/></svg>
+      <span>Orbit</span>
+    </div>
+    <button id="new-agent" class="btn primary wide" title="New agent (Ctrl+N)">
+      <span class="plus">+</span> New agent
+    </button>
+    <div class="filters" role="tablist">
+      <button class="filter active" data-filter="all" role="tab">All</button>
+      <button class="filter" data-filter="inbox" role="tab">Inbox <span id="inbox-count" class="count" hidden></span></button>
+      <button class="filter" data-filter="archived" role="tab">Archived</button>
+    </div>
+    <input id="search" class="search" type="search" placeholder="Search agents" aria-label="Search agents">
+    <nav id="conv-list" aria-label="Agents"></nav>
+    <div class="sidebar-foot">
+      <div id="usage"></div>
+      <div id="provider-pills"></div>
+      <button id="open-settings" class="btn ghost wide">Settings</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <section id="home" class="view">
+      <div class="home-inner">
+        <h1>What should the agent work on?</h1>
+        <p class="sub">Agents run with the CLIs and logins already on this computer. No API keys needed.</p>
+        <div class="launcher">
+          <textarea id="home-prompt" rows="5" placeholder="Describe a task, e.g. &quot;Add input validation to the signup form and write tests for it&quot;"></textarea>
+          <div class="launcher-row">
+            <label class="field">
+              <span>Workspace</span>
+              <div class="ws-picker">
+                <select id="home-workspace"></select>
+                <button id="home-add-ws" class="btn ghost small" title="Add a folder">Add folder</button>
+              </div>
+            </label>
+          </div>
+          <div class="launcher-row">
+            <div class="field">
+              <span>Agent</span>
+              <div id="home-providers" class="segmented" role="radiogroup" aria-label="Agent"></div>
+            </div>
+          </div>
+          <div class="launcher-row two">
+            <label class="field"><span>Model</span><select id="home-model"></select></label>
+            <label class="field"><span>Mode</span>
+              <select id="home-mode">
+                <option value="plan">Plan: read-only</option>
+                <option value="ask">Ask: approve each change</option>
+                <option value="auto_edit" selected>Auto-edit: edits go through, commands ask</option>
+                <option value="autopilot">Autopilot: nothing asks</option>
+              </select>
+            </label>
+          </div>
+          <div class="launcher-foot">
+            <span id="home-note" class="muted small"></span>
+            <button id="home-start" class="btn primary">Start agent <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
+          </div>
+        </div>
+        <div id="home-status" class="status-grid"></div>
+      </div>
+    </section>
+
+    <section id="conv" class="view" hidden>
+      <header class="conv-head">
+        <div class="conv-title">
+          <span id="conv-status" class="dot"></span>
+          <h2 id="conv-title" title="Double-click to rename"></h2>
+          <span id="conv-provider" class="tag"></span>
+          <span id="conv-ws" class="muted small mono"></span>
+        </div>
+        <div class="conv-actions">
+          <select id="conv-model" class="small" title="Model"></select>
+          <select id="conv-mode" class="small" title="Mode">
+            <option value="plan">Plan</option>
+            <option value="ask">Ask</option>
+            <option value="auto_edit">Auto-edit</option>
+            <option value="autopilot">Autopilot</option>
+          </select>
+          <button id="conv-archive" class="btn ghost small">Archive</button>
+          <button id="conv-delete" class="btn ghost small danger-text">Delete</button>
+          <button id="toggle-panel" class="btn ghost small" title="Toggle side panel (Ctrl+B)">Panel</button>
+        </div>
+      </header>
+      <div id="timeline" aria-live="polite"></div>
+      <footer class="composer">
+        <div id="composer-banner" class="banner" hidden></div>
+        <div class="composer-box">
+          <textarea id="composer-input" rows="2" placeholder="Reply, or give the agent a follow-up task"></textarea>
+          <div class="composer-actions">
+            <button id="stop" class="btn danger small" hidden>Stop</button>
+            <button id="send" class="btn primary small">Send</button>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <aside id="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="task" role="tab">Task</button>
+      <button class="tab" data-tab="changes" role="tab">Changes</button>
+      <button class="tab" data-tab="files" role="tab">Files</button>
+    </div>
+    <div id="panel-body"></div>
+  </aside>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header><h2 id="modal-title"></h2><button class="btn ghost small" id="modal-close" aria-label="Close">Close</button></header>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div id="toasts"></div>
+<script src="/app.js"></script>
+</body>
+</html>
